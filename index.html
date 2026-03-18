@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GoodLife Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#05080f;--panel:#0b0f1a;--card:#0f1623;--el:#162030;--border:#1a2840;--fire:#ff6b00;--fire2:#ff4500;--blue:#3b82f6;--green:#10b981;--red:#ef4444;--ylw:#f59e0b;--text:#dde6f0;--muted:#4a6080;--sw:230px;}
+*{margin:0;padding:0;box-sizing:border-box;}body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+#ls{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 90% 90% at 50% 40%,#0d1a30,#05080f);transition:opacity .5s,visibility .5s;}
+#ls.gone{opacity:0;visibility:hidden;pointer-events:none;}
+.lb{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:52px 44px;width:100%;max-width:420px;position:relative;animation:lbi .6s cubic-bezier(.16,1,.3,1);box-shadow:0 32px 80px rgba(0,0,0,.6);}
+@keyframes lbi{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+.lb::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--fire),var(--fire2),transparent);border-radius:18px 18px 0 0;}
+.lb-logo{text-align:center;margin-bottom:36px;}.lb-logo h1{font-family:'Bebas Neue';font-size:40px;letter-spacing:4px;color:#fff;}.lb-logo h1 em{color:var(--fire);font-style:normal;}.lb-logo p{font-size:11px;letter-spacing:4px;color:var(--muted);margin-top:5px;}
+.lf{margin-bottom:16px;}.lf label{display:block;font-size:10px;letter-spacing:2.5px;color:var(--muted);margin-bottom:7px;font-weight:700;}
+.lf input{width:100%;background:#080d18;border:1px solid var(--border);border-radius:9px;padding:14px 16px;color:var(--text);font-family:'Syne';font-size:15px;outline:none;transition:border-color .2s;}.lf input:focus{border-color:var(--fire);}
+#lerr{color:var(--red);font-size:13px;margin-bottom:12px;display:none;text-align:center;}
+.lbtn{width:100%;background:linear-gradient(135deg,var(--fire),var(--fire2));border:none;border-radius:9px;padding:15px;color:#fff;font-family:'Syne';font-size:16px;font-weight:800;letter-spacing:1px;cursor:pointer;margin-top:4px;transition:transform .15s,box-shadow .15s;}.lbtn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,107,0,.45);}
+.lhint{text-align:center;margin-top:16px;font-size:12px;color:var(--muted);}
+#app{display:flex;min-height:100vh;}
+.sb{width:var(--sw);background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:50;}
+.sb-logo{padding:22px 18px;border-bottom:1px solid var(--border);}.sb-logo h2{font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:#fff;}.sb-logo h2 em{color:var(--fire);font-style:normal;}.sb-logo p{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:3px;}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.sbs{font-size:9px;letter-spacing:3px;color:var(--muted);padding:16px 8px 7px;font-weight:700;}
+.si{display:flex;align-items:center;gap:11px;padding:11px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);transition:all .2s;margin-bottom:2px;}.si:hover{background:rgba(255,107,0,.07);color:var(--text);}.si.on{background:rgba(255,107,0,.13);color:var(--fire);border-left:3px solid var(--fire);padding-left:8px;}.si .ic{font-size:17px;width:22px;text-align:center;}
+.sb-bot{padding:14px 10px;border-top:1px solid var(--border);}.sb-user{display:flex;align-items:center;gap:11px;padding:11px;border-radius:9px;background:var(--el);margin-bottom:10px;}.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--fire2));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}.sb-ui p{font-size:13px;font-weight:800;}.sb-ui span{font-size:10px;color:var(--fire);letter-spacing:1.5px;}
+.sb-out{width:100%;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);color:var(--red);padding:10px;border-radius:8px;font-family:'Syne';font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;}.sb-out:hover{background:rgba(239,68,68,.18);}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:rgba(11,15,26,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;}
+#pg-title{font-family:'Bebas Neue';font-size:22px;letter-spacing:2.5px;color:#fff;}
+.tb-r{display:flex;align-items:center;gap:10px;}.live-dot{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:var(--green);padding:5px 13px;border-radius:20px;font-size:11px;font-weight:700;}
+.cnt{padding:26px;}
+.tp{display:none;}.tp.on{display:block;animation:tpi .3s ease;}@keyframes tpi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ph h2{font-family:'Bebas Neue';font-size:30px;letter-spacing:2px;color:#fff;margin-bottom:4px;}.ph p{font-size:13px;color:var(--muted);margin-bottom:22px;}
+.sr{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:20px;}.sc-t{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}.sc-lb{font-size:9px;letter-spacing:2.5px;color:var(--muted);font-weight:700;text-transform:uppercase;}.sc-v{font-family:'Bebas Neue';font-size:42px;line-height:1;}.sc-s{font-size:11px;color:var(--muted);margin-top:4px;}
+.sc.f .sc-v{color:var(--fire);}.sc.g .sc-v{color:var(--green);}.sc.r .sc-v{color:var(--red);}.sc.y .sc-v{color:var(--ylw);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:20px;}
+.ch{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}.ch h3{font-size:16px;font-weight:800;color:#fff;}
+.cb{padding:22px;}
+.tw{overflow-x:auto;}table{width:100%;border-collapse:collapse;}
+th{background:var(--el);padding:11px 15px;text-align:left;font-size:9px;letter-spacing:2.5px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border);text-transform:uppercase;}
+td{padding:13px 15px;font-size:13px;border-bottom:1px solid #0c1525;color:var(--text);}tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(255,255,255,.015);}
+.mid{font-family:'JetBrains Mono';font-size:12px;color:var(--fire);}
+.bdg{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;}
+.bdg.a{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.22);}.bdg.e{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.22);}.bdg.x{background:rgba(245,158,11,.1);color:var(--ylw);border:1px solid rgba(245,158,11,.22);}
+.abs{display:flex;gap:6px;}.ab{padding:5px 12px;border-radius:5px;font-family:'Syne';font-size:11px;font-weight:700;cursor:pointer;border:1px solid;transition:all .2s;}.ab.ed{border-color:var(--fire);color:var(--fire);background:transparent;}.ab.ed:hover{background:rgba(255,107,0,.1);}.ab.dl{border-color:var(--red);color:var(--red);background:transparent;}.ab.dl:hover{background:rgba(239,68,68,.1);}
+.si-box{background:var(--el);border:1px solid var(--border);border-radius:8px;padding:10px 15px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;transition:border-color .2s;width:230px;}.si-box:focus{border-color:var(--fire);}
+.btn{padding:10px 20px;border-radius:8px;font-family:'Syne';font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;border:none;}.btn-f{background:var(--fire);color:#fff;}.btn-f:hover{background:var(--fire2);}.btn-g{background:transparent;border:1px solid var(--border);color:var(--muted);}.btn-g:hover{border-color:var(--text);color:var(--text);}.btn-r{background:var(--red);color:#fff;}.btn-sm{padding:7px 14px;font-size:12px;}.btn-blu{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}.fg{margin-bottom:14px;}.fg label{display:block;font-size:9px;letter-spacing:2.5px;color:var(--muted);margin-bottom:7px;font-weight:700;text-transform:uppercase;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--el);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;transition:border-color .2s;}.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--fire);}.fg textarea{min-height:80px;resize:vertical;}.fg select option{background:#162030;}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}.mo.on{display:flex;}
+.mbox{background:var(--card);border:1px solid var(--border);border-radius:15px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;animation:mbi .25s cubic-bezier(.16,1,.3,1);}@keyframes mbi{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.mh{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}.mh h3{font-family:'Bebas Neue';font-size:24px;letter-spacing:2px;color:#fff;}.mc{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;transition:color .2s;}.mc:hover{color:var(--red);}
+.mb{padding:24px 26px;}.mf{padding:16px 26px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:24px;}
+.cc{background:var(--el);border:1px solid var(--border);border-radius:11px;padding:18px;text-align:center;transition:border-color .3s,background .3s;}.cc.on{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.04);}.cc.off{border-color:rgba(239,68,68,.2);}.cc-ic{font-size:30px;margin-bottom:10px;}.cc-nm{font-size:13px;font-weight:800;color:#fff;margin-bottom:6px;}.cc-st{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;}
+.dot{width:7px;height:7px;border-radius:50%;}.dot.on{background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 2s infinite;}.dot.off{background:var(--red);}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.as{margin-bottom:30px;}.as-title{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:3px;color:var(--fire);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.tg-f{font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.25);letter-spacing:1px;font-weight:700;}
+.akr{background:var(--el);border:1px solid var(--border);border-radius:11px;padding:18px 20px;margin-bottom:13px;transition:border-color .25s;}.akr:hover{border-color:rgba(255,107,0,.35);}
+.akr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}.akr-lbl{font-size:13px;font-weight:800;color:#fff;display:flex;align-items:center;gap:9px;}.akr-lbl .ico{font-size:17px;}
+.akr-st{font-size:10px;padding:3px 11px;border-radius:20px;letter-spacing:1px;font-weight:700;}.akr-st.set{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.28);}.akr-st.ns{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.22);}
+.akr-cur{font-family:'JetBrains Mono';font-size:11px;color:var(--muted);margin-bottom:11px;min-height:16px;}
+.akr-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}.akr-in{flex:1;min-width:150px;background:#08111e;border:1px solid var(--border);border-radius:7px;padding:10px 13px;color:var(--text);font-family:'JetBrains Mono';font-size:12px;outline:none;transition:border-color .2s;}.akr-in:focus{border-color:var(--fire);}
+.akrb{padding:9px 15px;border-radius:7px;font-family:'Syne';font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;border:1px solid;}.akrb.sv{background:var(--fire);border-color:var(--fire);color:#fff;}.akrb.sv:hover{background:var(--fire2);}.akrb.ts{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.3);}.akrb.ts:hover{background:rgba(16,185,129,.2);}.akrb.dg{background:rgba(245,158,11,.1);color:var(--ylw);border-color:rgba(245,158,11,.3);}.akrb.dg:hover{background:rgba(245,158,11,.2);}.akrb.dl{background:rgba(239,68,68,.07);color:var(--red);border-color:rgba(239,68,68,.22);}.akrb.dl:hover{background:rgba(239,68,68,.17);}
+.akr-res{margin-top:12px;padding:11px 14px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono';display:none;white-space:pre-wrap;line-height:1.6;}.akr-res.ok{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);color:var(--green);}.akr-res.er{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:var(--red);}.akr-res.nf{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);color:var(--blue);}
+.os{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;}.os::-webkit-scrollbar{height:4px;}.os::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.om{flex-shrink:0;width:210px;background:var(--el);border:1px solid var(--border);border-radius:11px;padding:15px;}.om-tg{font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 8px;border-radius:4px;background:rgba(255,107,0,.13);color:var(--fire);border:1px solid rgba(255,107,0,.28);display:inline-block;margin-bottom:9px;text-transform:uppercase;}.om-dc{font-family:'Bebas Neue';font-size:24px;color:var(--green);margin-bottom:5px;}.om-ti{font-size:13px;font-weight:800;color:#fff;margin-bottom:4px;}.om-de{font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:11px;}.om-ac{display:flex;gap:7px;align-items:center;}
+.tog{position:relative;width:34px;height:19px;cursor:pointer;flex-shrink:0;}.tog input{opacity:0;width:0;height:0;position:absolute;}.ts2{position:absolute;inset:0;background:#1e3050;border-radius:19px;transition:.28s;}.ts2::before{content:'';position:absolute;height:13px;width:13px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.28s;}.tog input:checked+.ts2{background:var(--green);}.tog input:checked+.ts2::before{transform:translateX(15px);}
+.bc{background:var(--el);border:1px solid var(--border);border-radius:11px;padding:24px;margin-bottom:18px;}.bc h3{font-size:17px;font-weight:800;color:#fff;margin-bottom:7px;}.bc p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.65;}
+.test-box{background:#060e1c;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;}
+.test-box-lbl{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.test-input{flex:1;min-width:200px;background:var(--el);border:1px solid var(--border);border-radius:7px;padding:10px 13px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;transition:border-color .2s;}.test-input:focus{border-color:var(--blue);}
+.etl{list-style:none;}.etl li{padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;color:#bbb;display:flex;align-items:flex-start;gap:10px;}.etl li:last-child{border-bottom:none;}
+.pv-lbl{font-size:10px;letter-spacing:2.5px;color:var(--muted);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px;text-transform:uppercase;}
+.pv-grid{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;}
+.pv-card{flex-shrink:0;width:220px;background:linear-gradient(145deg,#0c1a2e,#101828);border:1px solid var(--border);border-radius:11px;padding:18px;}
+.toast{position:fixed;bottom:26px;right:26px;background:var(--card);border:1px solid var(--fire);color:#fff;padding:14px 20px;border-radius:11px;font-size:14px;font-weight:700;z-index:9999;transform:translateY(90px);opacity:0;transition:all .3s;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.5);}.toast.show{transform:translateY(0);opacity:1;}.toast.ok{border-color:var(--green);}.toast.er{border-color:var(--red);}.toast.wn{border-color:var(--ylw);}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:#1a2840;border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--fire);}
+@media(max-width:768px){.sb{width:0;overflow:hidden;}.main{margin-left:0;}.sr{grid-template-columns:1fr 1fr;}.cg{grid-template-columns:1fr 1fr;}.fr{grid-template-columns:1fr;}}
+</style></head><body>
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lb">
+    <div class="lb-logo"><h1>GOODLIFE <em>FITNESS</em></h1><p>Admin Control Panel</p></div>
+    <div class="lf"><label>Admin ID</label><input type="text" id="l-u" placeholder="Enter Admin ID" autocomplete="off"/></div>
+    <div class="lf"><label>Password</label><input type="password" id="l-p" placeholder="Enter Password" autocomplete="off"/></div>
+    <div id="lerr">❌ Invalid credentials. Please try again.</div>
+    <button class="lbtn" onclick="doLogin()">🔐 LOGIN TO ADMIN PANEL</button>
+    <div class="lhint">🔒 Secure Admin Access Only</div>
+  </div>
+</div>
+<!-- APP -->
+<div id="app">
+<aside class="sb">
+  <div class="sb-logo"><h2>GOODLIFE <em>FITNESS</em></h2><p>Admin Panel v2</p></div>
+  <nav class="sb-nav">
+    <div class="sbs">Overview</div><div class="si on" onclick="go('dashboard',this)"><span class="ic">📊</span>Dashboard</div>
+    <div class="sbs">Operations</div><div class="si" onclick="go('members',this)"><span class="ic">👥</span>Members</div>
+    <div class="sbs">Communication</div><div class="si" onclick="go('broadcast',this)"><span class="ic">📧</span>Email Broadcast</div>
+    <div class="sbs">System</div><div class="si" onclick="go('offers',this)"><span class="ic">🔥</span>Offers &amp; Plans</div>
+    <div class="si" onclick="go('apikeys',this)"><span class="ic">🔑</span>API Keys &amp; Email</div>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-user"><div class="sb-av">💪</div><div class="sb-ui"><p>Satish Sir</p><span>Super Admin</span></div></div>
+    <button class="sb-out" onclick="doLogout()">⏏ Logout</button>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div id="pg-title">DASHBOARD</div>
+    <div class="tb-r"><span class="live-dot">● LIVE</span><button class="btn btn-g btn-sm" onclick="loadAll()">🔄 Refresh</button><button class="btn btn-f btn-sm" id="top-add" onclick="openAddM()" style="display:none">+ ADD MEMBER</button></div>
+  </div>
+  <div class="cnt">
+
+  <!-- DASHBOARD -->
+  <div class="tp on" id="tab-dashboard">
+    <div class="ph"><h2>DASHBOARD</h2><p>Welcome back, Satish Sir. Your gym at a glance.</p></div>
+    <div class="sr">
+      <div class="sc f"><div class="sc-t"><div class="sc-lb">Total Members</div><span>👥</span></div><div class="sc-v" id="s-t">—</div><div class="sc-s">All time</div></div>
+      <div class="sc g"><div class="sc-t"><div class="sc-lb">Active</div><span>✅</span></div><div class="sc-v" id="s-a">—</div><div class="sc-s">Current</div></div>
+      <div class="sc r"><div class="sc-t"><div class="sc-lb">Expired</div><span>⛔</span></div><div class="sc-v" id="s-e">—</div><div class="sc-s">Needs renewal</div></div>
+      <div class="sc y"><div class="sc-t"><div class="sc-lb">Expiring Soon</div><span>⚠️</span></div><div class="sc-v" id="s-x">—</div><div class="sc-s">Within 7 days</div></div>
+    </div>
+    <div class="card"><div class="ch"><h3>RECENT MEMBERS</h3><button class="btn btn-g btn-sm" onclick="go('members',document.querySelectorAll('.si')[1])">View All →</button></div>
+    <div class="tw"><table><thead><tr><th>Member ID</th><th>Name</th><th>Plan</th><th>Status</th><th>Expires</th></tr></thead><tbody id="d-tb"></tbody></table></div></div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="tp" id="tab-members">
+    <div class="ph"><h2>MEMBERS</h2><p>Manage all gym members and memberships.</p></div>
+    <div class="card"><div class="ch"><h3>ALL MEMBERS</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;"><input class="si-box" placeholder="🔍 Search name / email / ID..." oninput="filterM(this.value)"/><button class="btn btn-f btn-sm" onclick="openAddM()">+ ADD MEMBER</button></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Member ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Plan</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead><tbody id="m-tb"></tbody></table></div></div>
+  </div>
+
+  <!-- BROADCAST — FULL FEATURED -->
+  <div class="tp" id="tab-broadcast">
+    <div class="ph"><h2>EMAIL BROADCAST</h2><p>Compose offers, alerts, and custom announcements. Test before sending to everyone.</p></div>
+
+    <!-- ① OFFER BROADCAST -->
+    <div class="bc">
+      <h3>🔥 Broadcast an Offer</h3>
+      <p>Pick an offer, optionally override its expiry date, test it to a specific email, then send to all active members.</p>
+      <div class="fr" style="max-width:720px;">
+        <div class="fg"><label>Select Offer *</label>
+          <select id="bc-sel" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;width:100%;" onchange="previewOffer(this.value)">
+            <option value="">— Pick an offer —</option>
+          </select>
+        </div>
+        <div class="fg"><label>Override Expiry Date (optional)</label>
+          <input type="date" id="bc-expiry" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;width:100%;"/>
+        </div>
+      </div>
+      <!-- Preview -->
+      <div id="bc-preview" style="display:none;background:rgba(255,107,0,.04);border:1px solid rgba(255,107,0,.2);border-radius:10px;padding:16px;margin-bottom:16px;max-width:720px;">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--fire);font-weight:700;margin-bottom:10px;">OFFER PREVIEW</div>
+        <div style="font-family:'Bebas Neue';font-size:26px;color:var(--green);" id="bp-disc">—</div>
+        <div style="font-size:15px;font-weight:800;color:#fff;margin:4px 0;" id="bp-title">—</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;" id="bp-desc">—</div>
+      </div>
+      <!-- Test box -->
+      <div class="test-box" style="max-width:720px;">
+        <div class="test-box-lbl">🧪 TEST — SEND TO A SPECIFIC EMAIL FIRST</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="email" id="bc-test-em" class="test-input" placeholder="Enter any email to test this offer..."/>
+          <button class="btn btn-blu" onclick="testOfferEmail()">📤 Send Test</button>
+          <span id="bc-test-st" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-f" onclick="broadcastOffer()">🚀 SEND TO ALL ACTIVE MEMBERS</button>
+        <span id="bc-os" style="font-size:13px;color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <!-- ② CUSTOM ALERT -->
+    <div class="bc">
+      <h3>✍️ Custom Alert / Announcement</h3>
+      <p>Write your own subject and message body and send it to all active members or test to a specific email first.</p>
+      <div style="max-width:720px;">
+        <div class="fg"><label>Email Subject *</label>
+          <input type="text" id="ca-subj" style="background:var(--el);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;width:100%;" placeholder="e.g. 🎉 New Zumba Class Starting Saturday!"/>
+        </div>
+        <div class="fg"><label>Message Body *</label>
+          <textarea id="ca-body" style="width:100%;background:var(--el);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;resize:vertical;min-height:130px;line-height:1.65;" placeholder="Write your full announcement here...&#10;&#10;e.g. Dear Member,&#10;We are excited to announce that GoodLife Fitness is launching a brand new Zumba class every Saturday from 7 AM. Come join us and bring a friend!&#10;&#10;— Satish Sir"></textarea>
+        </div>
+        <div class="test-box">
+          <div class="test-box-lbl">🧪 TEST — SEND TO A SPECIFIC EMAIL FIRST</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="email" id="ca-test-em" class="test-input" placeholder="Enter any email to test this announcement..."/>
+            <button class="btn btn-blu" onclick="testCustomEmail()">📤 Send Test</button>
+            <span id="ca-test-st" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-f" onclick="broadcastCustom()">📣 SEND TO ALL ACTIVE MEMBERS</button>
+          <span id="ca-os" style="font-size:13px;color:var(--muted);"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ EXPIRY ALERTS -->
+    <div class="bc">
+      <h3>⏰ Membership Expiry Alerts</h3>
+      <p>Send expiry reminders with a configurable window and optional custom renewal message. Also auto-runs at 9 AM daily.</p>
+      <div style="max-width:720px;">
+        <div class="fr">
+          <div class="fg"><label>Alert Window (days before expiry)</label>
+            <select id="exp-days" style="background:var(--el);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;width:100%;">
+              <option value="7">7 days before expiry</option>
+              <option value="5">5 days before expiry</option>
+              <option value="3">3 days before expiry</option>
+              <option value="1">1 day before expiry</option>
+            </select>
+          </div>
+          <div class="fg"><label>Custom Renewal Message (optional)</label>
+            <input type="text" id="exp-msg" style="background:var(--el);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne';font-size:13px;outline:none;width:100%;" placeholder="e.g. Renew now and get 10% off next month!"/>
+          </div>
+        </div>
+        <div class="test-box">
+          <div class="test-box-lbl">🧪 TEST — SEND EXPIRY EMAIL TO A SPECIFIC EMAIL FIRST</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="email" id="exp-test-em" class="test-input" placeholder="Enter any email to test expiry alert..."/>
+            <button class="btn btn-blu" onclick="testExpiryEmail()">📤 Send Test</button>
+            <span id="exp-test-st" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-f" onclick="triggerExpiry()">📨 SEND EXPIRY ALERTS NOW</button>
+          <span id="bc-es" style="font-size:13px;color:var(--muted);"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ EMAIL TYPES INFO -->
+    <div class="bc" style="border-color:rgba(255,107,0,.2);background:rgba(255,107,0,.03);">
+      <h3 style="color:var(--fire);">📋 Email Types (Brevo API)</h3>
+      <p>All emails sent directly via Brevo API key — no SMTP setup needed.</p>
+      <ul class="etl">
+        <li>✅ <div><strong style="color:#fff;">Welcome Email</strong> — Auto on new member registration with Member ID &amp; plan</div></li>
+        <li>🔥 <div><strong style="color:#fff;">Offer Broadcast</strong> — Select offer + optional expiry date → all active members</div></li>
+        <li>✍️ <div><strong style="color:#fff;">Custom Alert</strong> — Your own subject + message → all active members</div></li>
+        <li>⏰ <div><strong style="color:#fff;">Expiry Alert</strong> — Configurable window + custom renewal message, auto daily 9AM</div></li>
+        <li>🧪 <div><strong style="color:#fff;">Test Send</strong> — Test any email to a specific address before blasting</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OFFERS -->
+  <div class="tp" id="tab-offers">
+    <div class="ph"><h2>OFFERS &amp; PLANS</h2><p>Manage offers shown on the public website homepage.</p></div>
+    <div class="card"><div class="ch"><h3>ALL OFFERS <span id="offers-count" style="font-size:12px;color:var(--muted);font-weight:400;"></span></h3><button class="btn btn-f btn-sm" onclick="openOM()">+ NEW OFFER</button></div>
+    <div class="cb"><div class="os" id="offers-scroll"><p style="color:var(--muted);font-size:13px;">Loading...</p></div></div></div>
+    <div class="card"><div class="ch"><h3>LIVE PREVIEW</h3></div>
+    <div class="cb"><div class="pv-lbl"><span class="dot on"></span>As seen by visitors on the website</div>
+    <div class="pv-grid" id="pv-grid"><p style="color:var(--muted);font-size:13px;">No active offers</p></div></div></div>
+  </div>
+
+  <!-- API KEYS -->
+  <div class="tp" id="tab-apikeys">
+    <div class="ph"><h2>API KEYS &amp; EMAIL</h2><p>All settings saved in browser — no redeploy needed. Changes are instant.</p></div>
+    <div class="cg">
+      <div class="cc off" id="cc-brevo"><div class="cc-ic">📧</div><div class="cc-nm">Brevo Email</div><div class="cc-st"><span class="dot off" id="dt-brevo"></span><span id="lb-brevo">Not configured</span></div></div>
+      <div class="cc off" id="cc-tg"><div class="cc-ic">✈️</div><div class="cc-nm">Telegram Bot</div><div class="cc-st"><span class="dot off" id="dt-tg"></span><span id="lb-tg">Not configured</span></div></div>
+      <div class="cc off" id="cc-db"><div class="cc-ic">🗄️</div><div class="cc-nm">Supabase DB</div><div class="cc-st"><span class="dot off" id="dt-db"></span><span id="lb-db">Via backend</span></div></div>
+      <div class="cc off" id="cc-api"><div class="cc-ic">🌐</div><div class="cc-nm">Backend API</div><div class="cc-st"><span class="dot off" id="dt-api"></span><span id="lb-api">Not configured</span></div></div>
+    </div>
+    <div class="as"><div class="as-title">🌐 Backend API (Render)</div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">🔗</span>Render Backend URL</div><span class="akr-st ns" id="st-apiurl">Not Set</span></div>
+      <div class="akr-cur" id="cv-apiurl">—</div>
+      <div class="akr-row"><input class="akr-in" type="text" id="in-apiurl" placeholder="https://goodlife-backend-xxxx.onrender.com"/>
+      <button class="akrb sv" onclick="saveApiUrl()">💾 Save</button><button class="akrb ts" onclick="pingApi()">🏓 Ping</button><button class="akrb dl" onclick="delKey('apiurl')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-apiurl"></div></div>
+    </div>
+    <div class="as"><div class="as-title">📧 Email via Brevo API Key <span class="tg-f">FREE</span></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">🔑</span>Brevo API Key</div><span class="akr-st ns" id="st-brevokey">Not Set</span></div>
+      <div class="akr-cur" id="cv-brevokey">—</div>
+      <div class="akr-row"><input class="akr-in" type="password" id="in-brevokey" placeholder="xkeysib-xxxxxxxxxxxxxxxxxxxxxxxx..."/>
+      <button class="akrb sv" onclick="saveKey('brevokey','in-brevokey')">💾 Save</button><button class="akrb dg" onclick="diagnoseBrevo()">🔎 Diagnose</button><button class="akrb dl" onclick="delKey('brevokey')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-brevokey"></div></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">📬</span>Sender Name &amp; Email</div><span class="akr-st ns" id="st-brevosender">Not Set</span></div>
+      <div class="akr-cur" id="cv-brevosender">—</div>
+      <div class="akr-row"><input class="akr-in" type="text" id="in-brevosender" placeholder="GoodLife Fitness &lt;noreply@yourdomain.com&gt;"/>
+      <button class="akrb sv" onclick="saveKey('brevosender','in-brevosender')">💾 Save</button><button class="akrb ts" onclick="testBrevoSend()">✉️ Test Send</button><button class="akrb dl" onclick="delKey('brevosender')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-brevosender"></div></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">📮</span>Admin Alert Email</div><span class="akr-st ns" id="st-adminemail">Not Set</span></div>
+      <div class="akr-cur" id="cv-adminemail">—</div>
+      <div class="akr-row"><input class="akr-in" type="email" id="in-adminemail" placeholder="satish@yourdomain.com"/>
+      <button class="akrb sv" onclick="saveKey('adminemail','in-adminemail')">💾 Save</button><button class="akrb dl" onclick="delKey('adminemail')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-adminemail"></div></div>
+    </div>
+    <div class="as"><div class="as-title">✈️ Telegram Bot <span class="tg-f">FREE</span></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">🤖</span>Bot Token (from @BotFather)</div><span class="akr-st ns" id="st-tgtoken">Not Set</span></div>
+      <div class="akr-cur" id="cv-tgtoken">—</div>
+      <div class="akr-row"><input class="akr-in" type="password" id="in-tgtoken" placeholder="123456789:ABCdef..."/>
+      <button class="akrb sv" onclick="saveKey('tgtoken','in-tgtoken')">💾 Save</button><button class="akrb ts" onclick="testTgBot()">✅ Test Bot</button><button class="akrb dl" onclick="delKey('tgtoken')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-tgtoken"></div></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">#️⃣</span>Chat ID (group/channel)</div><span class="akr-st ns" id="st-tgchat">Not Set</span></div>
+      <div class="akr-cur" id="cv-tgchat">—</div>
+      <div class="akr-row"><input class="akr-in" type="text" id="in-tgchat" placeholder="-1001234567890"/>
+      <button class="akrb sv" onclick="saveKey('tgchat','in-tgchat')">💾 Save</button><button class="akrb ts" onclick="testTgMsg()">📨 Send Test Msg</button><button class="akrb dl" onclick="delKey('tgchat')">🗑 Delete</button></div>
+      <div class="akr-res" id="res-tgchat"></div></div>
+    </div>
+    <div class="as"><div class="as-title">🔐 Admin Login Credentials</div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">👤</span>Admin ID</div><span class="akr-st set" id="st-adminid">✓ Set</span></div>
+      <div class="akr-cur" id="cv-adminid">goodlife@123</div>
+      <div class="akr-row"><input class="akr-in" type="text" id="in-adminid" placeholder="New Admin ID"/>
+      <button class="akrb sv" onclick="saveCred('adminid','in-adminid')">💾 Update</button></div>
+      <div class="akr-res" id="res-adminid"></div></div>
+      <div class="akr"><div class="akr-top"><div class="akr-lbl"><span class="ico">🔒</span>Admin Password</div><span class="akr-st set" id="st-adminpw">✓ Set</span></div>
+      <div class="akr-cur" id="cv-adminpw">••••••••••</div>
+      <div class="akr-row"><input class="akr-in" type="password" id="in-adminpw" placeholder="New Password (min 6 chars)"/>
+      <button class="akrb sv" onclick="saveCred('adminpw','in-adminpw')">💾 Update</button></div>
+      <div class="akr-res" id="res-adminpw"></div></div>
+    </div>
+  </div>
+
+  </div></div></div>
+<!-- MODALS -->
+<div class="mo" id="mm"><div class="mbox">
+  <div class="mh"><h3 id="mm-ttl">ADD MEMBER</h3><button class="mc" onclick="closeMM()">✕</button></div>
+  <div class="mb"><input type="hidden" id="mm-id"/>
+    <div class="fr"><div class="fg"><label>Full Name *</label><input id="mm-n" type="text" placeholder="Full Name"/></div><div class="fg"><label>Email *</label><input id="mm-e" type="email" placeholder="email@example.com"/></div></div>
+    <div class="fr"><div class="fg"><label>Phone</label><input id="mm-ph" type="tel" placeholder="+91 XXXXX XXXXX"/></div><div class="fg"><label>Date of Birth</label><input id="mm-dob" type="date"/></div></div>
+    <div class="fg"><label>Address</label><input id="mm-addr" type="text" placeholder="Full Address"/></div>
+    <div class="fr">
+      <div class="fg"><label>Plan *</label><select id="mm-pl"><option value="">Select Plan</option><option>Monthly - Starter</option><option>Quarterly - Warrior</option><option>Annual - Champion</option><option>Custom</option></select></div>
+      <div class="fg"><label>Status</label><select id="mm-st"><option value="active">Active</option><option value="expired">Expired</option><option value="paused">Paused</option></select></div>
+    </div>
+    <div class="fr"><div class="fg"><label>Start Date *</label><input id="mm-s" type="date"/></div><div class="fg"><label>End Date *</label><input id="mm-en" type="date"/></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-g" onclick="closeMM()">Cancel</button><button class="btn btn-f" onclick="saveM()">SAVE MEMBER</button></div>
+</div></div>
+
+<div class="mo" id="om"><div class="mbox">
+  <div class="mh"><h3 id="om-ttl">NEW OFFER</h3><button class="mc" onclick="closeOM()">✕</button></div>
+  <div class="mb"><input type="hidden" id="om-id"/>
+    <div class="fg"><label>Offer Title *</label><input id="om-ti" type="text" placeholder="e.g. Summer Fitness Blast 🔥"/></div>
+    <div class="fg"><label>Description *</label><textarea id="om-de" placeholder="Describe the offer in detail..."></textarea></div>
+    <div class="fr">
+      <div class="fg"><label>Discount % (optional)</label><input id="om-dc" type="number" min="0" max="100" placeholder="e.g. 20"/></div>
+      <div class="fg"><label>Valid Until (optional)</label><input id="om-vl" type="date"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Category Tag</label><input id="om-tg" type="text" placeholder="WELLNESS / BP CHECK / MATERNITY..."/></div>
+      <div class="fg"><label>Visibility</label><select id="om-ac"><option value="true">Active — Visible on website</option><option value="false">Inactive — Hidden</option></select></div>
+    </div>
+  </div>
+  <div class="mf"><button class="btn btn-g" onclick="closeOM()">Cancel</button><button class="btn btn-f" onclick="saveOffer()">SAVE OFFER</button></div>
+</div></div>
+
+<div class="mo" id="dm"><div class="mbox" style="max-width:400px;">
+  <div class="mh"><h3>CONFIRM DELETE</h3><button class="mc" onclick="closeDM()">✕</button></div>
+  <div class="mb"><p id="dm-msg" style="font-size:14px;color:#aab;line-height:1.75;"></p></div>
+  <div class="mf"><button class="btn btn-g" onclick="closeDM()">Cancel</button><button class="btn btn-r" id="dm-ok">DELETE</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+let API=ls('apiurl')||'',allM=[],allO=[],eMid=null,eOid=null;
+const DEF_ID='goodlife@123',DEF_PW='7499602360';
+const ADMIN_SESSION_KEY='gl_admin_loggedin';
+
+function ls(k){return localStorage.getItem('gl_'+k);}
+function lss(k,v){localStorage.setItem('gl_'+k,v);}
+function lsd(k){localStorage.removeItem('gl_'+k);}
+
+// ── PERSISTENT LOGIN ──
+// On page load check if already logged in
+window.addEventListener('DOMContentLoaded',()=>{
+  const loggedIn=localStorage.getItem(ADMIN_SESSION_KEY);
+  if(loggedIn==='true'){
+    document.getElementById('ls').classList.add('gone');
+    loadAll();
+  }
+});
+
+function doLogin(){
+  const u=document.getElementById('l-u').value.trim();
+  const p=document.getElementById('l-p').value.trim();
+  const id=ls('adminid')||DEF_ID,pw=ls('adminpw')||DEF_PW;
+  if(u===id&&p===pw){
+    localStorage.setItem(ADMIN_SESSION_KEY,'true');
+    document.getElementById('ls').classList.add('gone');
+    loadAll();
+  } else {
+    document.getElementById('lerr').style.display='block';
+    document.getElementById('l-p').value='';
+  }
+}
+['l-u','l-p'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+
+function doLogout(){
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+  document.getElementById('ls').classList.remove('gone');
+  document.getElementById('l-u').value='';
+  document.getElementById('l-p').value='';
+  document.getElementById('lerr').style.display='none';
+}
+
+// ── NAV ──
+const pgN={dashboard:'DASHBOARD',members:'MEMBERS',broadcast:'EMAIL BROADCAST',offers:'OFFERS & PLANS',apikeys:'API KEYS & EMAIL'};
+function go(tab,el){
+  document.querySelectorAll('.tp').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.si').forEach(s=>s.classList.remove('on'));
+  document.getElementById('tab-'+tab).classList.add('on');
+  if(el)el.classList.add('on');
+  document.getElementById('pg-title').textContent=pgN[tab]||tab.toUpperCase();
+  document.getElementById('top-add').style.display=tab==='members'?'block':'none';
+  if(tab==='apikeys'){refreshDisplays();checkChannels();}
+  if(tab==='offers')loadOffers();
+  if(tab==='broadcast')loadBcOffers();
+}
+
+async function loadAll(){await Promise.all([loadStats(),loadMembers()]);checkChannels();}
+
+// ── STATS ──
+async function loadStats(){
+  if(!API)return;
+  try{const r=await fetch(API+'/api/stats',{signal:AbortSignal.timeout(8000)});const s=await r.json();
+    document.getElementById('s-t').textContent=s.total??0;document.getElementById('s-a').textContent=s.active??0;
+    document.getElementById('s-e').textContent=s.expired??0;document.getElementById('s-x').textContent=s.expiringSoon??0;
+  }catch(e){}
+}
+
+// ── MEMBERS ──
+async function loadMembers(){
+  if(!API)return;
+  try{const r=await fetch(API+'/api/members',{signal:AbortSignal.timeout(8000)});allM=await r.json();renderM(allM);renderDash();}
+  catch(e){toast('Could not reach backend. Check API URL.','er');}
+}
+const fmt=d=>d?new Date(d).toLocaleDateString('en-IN'):'—';
+function stOf(m){const d=Math.ceil((new Date(m.end_date)-new Date())/86400000);if(m.status==='expired'||d<0)return{l:'EXPIRED',c:'e'};if(d<=7)return{l:'EXPIRING',c:'x'};return{l:'ACTIVE',c:'a'};}
+function renderDash(){const tb=document.getElementById('d-tb');if(!allM.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No members yet</td></tr>';return;}
+  tb.innerHTML=allM.slice(0,8).map(m=>{const s=stOf(m);return`<tr><td><span class="mid">${m.member_id}</span></td><td>${m.name}</td><td>${m.plan}</td><td><span class="bdg ${s.c}">${s.l}</span></td><td>${fmt(m.end_date)}</td></tr>`;}).join('');}
+function renderM(list){const tb=document.getElementById('m-tb');if(!list.length){tb.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:40px;">No members found</td></tr>`;return;}
+  tb.innerHTML=list.map(m=>{const s=stOf(m);return`<tr><td><span class="mid">${m.member_id}</span></td><td><strong>${m.name}</strong></td><td style="font-size:12px;">${m.email}</td><td>${m.phone||'—'}</td><td>${m.plan}</td><td style="font-size:12px;">${fmt(m.start_date)}</td><td style="font-size:12px;">${fmt(m.end_date)}</td><td><span class="bdg ${s.c}">${s.l}</span></td><td><div class="abs"><button class="ab ed" onclick='editM(${JSON.stringify(m).replace(/'/g,"&#39;")})'>Edit</button><button class="ab dl" onclick="confDelM('${m.id}','${(m.name||'').replace(/'/g,"\\'")}')">Del</button></div></td></tr>`;}).join('');}
+function filterM(q){renderM(q?allM.filter(m=>[m.name,m.email,m.member_id,m.phone].some(v=>v?.toLowerCase().includes(q.toLowerCase()))):allM);}
+
+// MEMBER MODAL
+function openAddM(){eMid=null;document.getElementById('mm-ttl').textContent='ADD NEW MEMBER';['mm-id','mm-n','mm-e','mm-ph','mm-dob','mm-addr','mm-pl','mm-st','mm-s','mm-en'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='mm-st'?'active':'';});document.getElementById('mm-s').value=new Date().toISOString().split('T')[0];document.getElementById('mm').classList.add('on');}
+function editM(m){eMid=m.id;document.getElementById('mm-ttl').textContent='EDIT MEMBER';document.getElementById('mm-id').value=m.id||'';document.getElementById('mm-n').value=m.name||'';document.getElementById('mm-e').value=m.email||'';document.getElementById('mm-ph').value=m.phone||'';document.getElementById('mm-dob').value=m.dob||'';document.getElementById('mm-addr').value=m.address||'';document.getElementById('mm-pl').value=m.plan||'';document.getElementById('mm-st').value=m.status||'active';document.getElementById('mm-s').value=m.start_date||'';document.getElementById('mm-en').value=m.end_date||'';document.getElementById('mm').classList.add('on');}
+function closeMM(){document.getElementById('mm').classList.remove('on');}
+async function saveM(){
+  const name=document.getElementById('mm-n').value.trim(),email=document.getElementById('mm-e').value.trim(),plan=document.getElementById('mm-pl').value,start_date=document.getElementById('mm-s').value,end_date=document.getElementById('mm-en').value;
+  if(!name||!email||!plan||!start_date||!end_date){toast('Fill all required fields!','er');return;}
+  const body={name,email,plan,start_date,end_date,phone:document.getElementById('mm-ph').value,dob:document.getElementById('mm-dob').value,address:document.getElementById('mm-addr').value,status:document.getElementById('mm-st').value};
+  try{
+    const r=await fetch(eMid?`${API}/api/members/${eMid}`:`${API}/api/members`,{method:eMid?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();if(d.error)throw new Error(d.error);
+    // If new member, send welcome email
+    if(!eMid) await adminSendWelcomeEmail(d.email,d.name,d.member_id,d.plan,d.end_date);
+    toast(eMid?'✅ Member updated!':`✅ Added! ID: ${d.member_id} · Welcome email sent`,'ok');
+    closeMM();loadAll();
+  }catch(e){toast('Error: '+e.message,'er');}
+}
+function confDelM(id,name){document.getElementById('dm-msg').textContent=`Delete member "${name}"? Cannot be undone.`;document.getElementById('dm-ok').onclick=async()=>{await fetch(`${API}/api/members/${id}`,{method:'DELETE'});toast('🗑 Member deleted','wn');closeDM();loadAll();};document.getElementById('dm').classList.add('on');}
+function closeDM(){document.getElementById('dm').classList.remove('on');}
+
+// ── OFFERS ──
+async function loadOffers(){
+  if(!API){document.getElementById('offers-scroll').innerHTML='<p style="color:var(--muted);font-size:13px;">⚠️ Set Backend API URL in API Keys tab first.</p>';return;}
+  try{const r=await fetch(API+'/api/offers',{signal:AbortSignal.timeout(8000)});allO=await r.json();renderOffers();renderPreview();document.getElementById('offers-count').textContent=`${allO.length} total · ${allO.filter(o=>o.is_active).length} visible`;}
+  catch(e){}
+}
+async function loadBcOffers(){
+  if(!API)return;
+  try{const r=await fetch(API+'/api/offers',{signal:AbortSignal.timeout(8000)});const o=await r.json();
+    const sel=document.getElementById('bc-sel');
+    sel.innerHTML='<option value="">— Pick an offer —</option>'+o.filter(x=>x.is_active).map(x=>`<option value="${x.id}">${x.title}${x.discount?` · ${x.discount}% off`:''}</option>`).join('');
+    allO=o;
+  }catch(e){}
+}
+function renderOffers(){const el=document.getElementById('offers-scroll');if(!allO.length){el.innerHTML='<p style="color:var(--muted);font-size:13px;padding:6px;">No offers yet.</p>';return;}
+  el.innerHTML=allO.map(o=>`<div class="om"><span class="om-tg">${o.tag||'OFFER'}</span><div class="om-dc">${o.discount?o.discount+'% OFF':'SPECIAL'}</div><div class="om-ti">${o.title}</div><div class="om-de">${(o.description||'').substring(0,65)}${(o.description||'').length>65?'...':''}</div>
+    <div class="om-ac"><label class="tog"><input type="checkbox" ${o.is_active?'checked':''} onchange="toggleO('${o.id}',this.checked)"/><span class="ts2"></span></label>
+    <span style="font-size:11px;color:var(--muted);">${o.is_active?'Visible':'Hidden'}</span>
+    <button class="ab ed" style="margin-left:auto;font-size:11px;" onclick='editO(${JSON.stringify(o).replace(/'/g,"&#39;")})'>Edit</button>
+    <button class="ab dl" style="font-size:11px;" onclick="confDelO('${o.id}','${(o.title||'').replace(/'/g,"\\'")}')">Del</button></div></div>`).join('');}
+function renderPreview(){const el=document.getElementById('pv-grid');const active=allO.filter(o=>o.is_active);if(!active.length){el.innerHTML='<p style="color:var(--muted);font-size:13px;">No active offers.</p>';return;}
+  el.innerHTML=active.map(o=>`<div class="pv-card"><span style="font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 8px;border-radius:4px;background:rgba(255,107,0,.13);color:var(--fire);">${o.tag||'OFFER'}</span><div style="font-size:14px;font-weight:800;color:#fff;margin:9px 0 4px;">${o.title}</div><div style="font-size:11px;color:var(--muted);margin-bottom:9px;line-height:1.5;">${(o.description||'').substring(0,60)}...</div><div style="font-family:'Bebas Neue';font-size:26px;color:var(--green);">${o.discount?o.discount+'% OFF':'SPECIAL DEAL'}</div>${o.valid_until?`<div style="font-size:11px;color:var(--muted);margin-top:5px;">Valid till: ${fmt(o.valid_until)}</div>`:''}</div>`).join('');}
+async function toggleO(id,active){await fetch(`${API}/api/offers/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_active:active})});loadOffers();}
+function openOM(){eOid=null;document.getElementById('om-ttl').textContent='NEW OFFER';['om-id','om-ti','om-de','om-dc','om-vl','om-tg'].forEach(id=>document.getElementById(id).value='');document.getElementById('om-ac').value='true';document.getElementById('om').classList.add('on');}
+function editO(o){eOid=o.id;document.getElementById('om-ttl').textContent='EDIT OFFER';document.getElementById('om-id').value=o.id;document.getElementById('om-ti').value=o.title||'';document.getElementById('om-de').value=o.description||'';document.getElementById('om-dc').value=o.discount||'';document.getElementById('om-vl').value=o.valid_until||'';document.getElementById('om-tg').value=o.tag||'';document.getElementById('om-ac').value=String(o.is_active);document.getElementById('om').classList.add('on');}
+function closeOM(){document.getElementById('om').classList.remove('on');}
+async function saveOffer(){
+  const title=document.getElementById('om-ti').value.trim(),description=document.getElementById('om-de').value.trim();
+  if(!title||!description){toast('Title and description required!','er');return;}
+  const body={title,description,discount:document.getElementById('om-dc').value||null,valid_until:document.getElementById('om-vl').value||null,tag:document.getElementById('om-tg').value||null,is_active:document.getElementById('om-ac').value==='true'};
+  try{const r=await fetch(eOid?`${API}/api/offers/${eOid}`:`${API}/api/offers`,{method:eOid?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(d.error)throw new Error(d.error);toast(eOid?'✅ Offer updated!':'✅ Offer created!','ok');closeOM();loadOffers();}
+  catch(e){toast('Error: '+e.message,'er');}
+}
+function confDelO(id,title){document.getElementById('dm-msg').textContent=`Delete offer "${title}"?`;document.getElementById('dm-ok').onclick=async()=>{await fetch(`${API}/api/offers/${id}`,{method:'DELETE'});toast('🗑 Offer deleted','wn');closeDM();loadOffers();};document.getElementById('dm').classList.add('on');}
+
+// ── OFFER PREVIEW ──
+function previewOffer(id){const offer=allO.find(o=>o.id===id);const box=document.getElementById('bc-preview');if(!offer){box.style.display='none';return;}box.style.display='block';document.getElementById('bp-disc').textContent=offer.discount?offer.discount+'% OFF':'SPECIAL DEAL';document.getElementById('bp-title').textContent=offer.title;document.getElementById('bp-desc').textContent=offer.description;}
+
+// ── EMAIL HELPERS ──
+function getBrevoHeaders(){const key=ls('brevokey');if(!key)return null;return{'api-key':key,'Content-Type':'application/json','accept':'application/json'};}
+function getSender(){const raw=ls('brevosender')||'GoodLife Fitness <noreply@goodlife.com>';let name='GoodLife Fitness',email=raw;const m=raw.match(/^(.+)<(.+)>$/);if(m){name=m[1].trim();email=m[2].trim();}return{name,email};}
+
+async function sendViaBrevo(to,toName,subject,html){
+  const hdrs=getBrevoHeaders();
+  if(!hdrs)return{success:false,error:'No Brevo API key saved in API Keys tab.'};
+  const sender=getSender();
+  try{
+    const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:hdrs,body:JSON.stringify({sender,to:[{email:to,name:toName||to}],subject,htmlContent:html}),signal:AbortSignal.timeout(12000)});
+    const d=await r.json();return r.ok?{success:true}:{success:false,error:d.message||'Send failed'};
+  }catch(e){return{success:false,error:e.message};}
+}
+
+// Admin adds member → send welcome email
+async function adminSendWelcomeEmail(email,name,member_id,plan,end_date){
+  const html=`<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#111;color:#fff;padding:0;border-radius:12px;overflow:hidden;border:1px solid #ff6b00;">
+    <div style="background:linear-gradient(135deg,#ff6b00,#ff4500);padding:28px;text-align:center;"><h1 style="margin:0;font-size:28px;letter-spacing:3px;color:#fff;">💪 GOODLIFE FITNESS</h1><p style="margin:6px 0 0;color:rgba(255,255,255,.85);font-size:13px;">by Satish Sir</p></div>
+    <div style="padding:30px;"><h2 style="color:#ff6b00;margin-bottom:6px;">Welcome, ${name}! 🎉</h2><p style="color:#aaa;margin-bottom:22px;">Your membership has been activated by our admin.</p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:22px;">
+      <tr><td style="padding:12px 14px;background:#1a1a1a;color:#888;font-size:12px;border-bottom:1px solid #222;border-radius:6px 6px 0 0;">MEMBER ID</td><td style="padding:12px 14px;background:#1a1a1a;color:#ff6b00;font-family:monospace;font-size:16px;font-weight:700;">${member_id}</td></tr>
+      <tr><td style="padding:12px 14px;background:#141414;color:#888;font-size:12px;border-bottom:1px solid #222;">PLAN</td><td style="padding:12px 14px;background:#141414;color:#fff;">${plan}</td></tr>
+      <tr><td style="padding:12px 14px;background:#1a1a1a;color:#888;font-size:12px;border-radius:0 0 6px 6px;">VALID TILL</td><td style="padding:12px 14px;background:#1a1a1a;color:#10b981;font-weight:700;">${new Date(end_date).toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</td></tr>
+    </table>
+    <p style="color:#ccc;font-size:14px;line-height:1.7;">Use your Member ID and email to log in to your member account on our website.</p>
+    <p style="color:#ff6b00;font-style:italic;margin-top:18px;">"Train hard. Stay consistent!" — Satish Sir</p></div>
+    <div style="text-align:center;padding:18px;color:#555;font-size:12px;border-top:1px solid #222;">GoodLife Fitness Club by Satish Sir</div></div>`;
+  await sendViaBrevo(email,name,`🏋️ Welcome to GoodLife Fitness! Your Member ID: ${member_id}`,html);
+}
+
+function offerEmailHtml(memberName,offer,expiryOverride){const expDate=expiryOverride||offer.valid_until;return`<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#111;color:#fff;border-radius:12px;overflow:hidden;border:1px solid #ff6b00;"><div style="background:linear-gradient(135deg,#ff6b00,#ff4500);padding:28px;text-align:center;"><h1 style="margin:0;font-size:26px;letter-spacing:2px;color:#fff;">💪 GOODLIFE FITNESS</h1><p style="margin:6px 0 0;color:rgba(255,255,255,.8);font-size:13px;">by Satish Sir</p></div><div style="padding:28px;"><p style="font-size:18px;color:#ff6b00;">Hey ${memberName}! 🎉</p><div style="background:rgba(255,107,0,.08);border:1px solid #ff6b00;border-radius:8px;padding:20px;margin:16px 0;"><div style="font-family:monospace;font-size:${offer.discount?'30px':'16px'};color:#10b981;font-weight:900;margin-bottom:8px;">${offer.discount?offer.discount+'% OFF':''}</div><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;">${offer.title}</div><div style="color:#ccc;line-height:1.7;font-size:14px;">${offer.description}</div>${expDate?`<div style="display:inline-block;background:#ff6b00;color:#fff;padding:5px 15px;border-radius:20px;font-size:12px;margin-top:12px;">📅 Valid until: ${new Date(expDate).toLocaleDateString('en-IN')}</div>`:''}</div></div><div style="text-align:center;padding:18px;color:#555;font-size:12px;border-top:1px solid #222;">GoodLife Fitness Club by Satish Sir</div></div>`;}
+function customEmailHtml(memberName,subject,body){return`<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#111;color:#fff;border-radius:12px;overflow:hidden;border:1px solid #ff6b00;"><div style="background:linear-gradient(135deg,#ff6b00,#ff4500);padding:24px;text-align:center;"><h1 style="margin:0;font-size:24px;letter-spacing:2px;color:#fff;">💪 GOODLIFE FITNESS</h1></div><div style="padding:28px;"><p style="color:#ff6b00;font-size:16px;margin-bottom:16px;">Dear ${memberName},</p><div style="background:#1a1a1a;border-radius:8px;padding:20px;line-height:1.8;color:#ddd;font-size:14px;white-space:pre-wrap;">${body}</div><p style="color:#888;font-size:13px;margin-top:20px;">— Satish Sir, GoodLife Fitness Club</p></div><div style="text-align:center;padding:18px;color:#555;font-size:12px;border-top:1px solid #222;">GoodLife Fitness Club by Satish Sir</div></div>`;}
+function expiryEmailHtml(memberName,expiryDate,daysLeft,customMsg){const urgent=daysLeft<=3,col=urgent?'#ef4444':'#ff6b00';return`<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#1a1a1a;border:1px solid ${col};border-radius:12px;overflow:hidden;"><div style="background:linear-gradient(135deg,${urgent?'#ef4444,#cc0000':'#ff6b00,#ff4500'});padding:28px;text-align:center;"><h1 style="margin:0;font-size:24px;color:#fff;">💪 GOODLIFE FITNESS</h1><span style="display:inline-block;background:rgba(0,0,0,.3);color:#fff;padding:4px 14px;border-radius:20px;font-size:12px;margin-top:8px;">${urgent?'⚠️ URGENT':'⏰ Reminder'}</span></div><div style="padding:28px;color:#ddd;"><p>Dear <strong>${memberName}</strong>,</p><div style="background:rgba(255,107,0,.08);border-left:4px solid ${col};padding:16px 20px;border-radius:4px;margin:18px 0;"><div style="font-size:52px;font-weight:900;color:${col};line-height:1;">${daysLeft}</div><div style="font-size:14px;color:#888;">days remaining in your membership</div></div><p>Your membership expires on <strong>${new Date(expiryDate).toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</strong>.</p>${customMsg?`<p style="background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.3);border-radius:6px;padding:12px 16px;margin-top:14px;color:#ff6b00;font-weight:700;">🎁 ${customMsg}</p>`:''}<p style="color:#666;font-size:13px;margin-top:16px;">Contact Satish Sir or visit the gym to renew.</p></div><div style="text-align:center;padding:18px;color:#444;font-size:12px;border-top:1px solid #222;">GoodLife Fitness Club by Satish Sir</div></div>`;}
+
+async function broadcastOffer(){
+  const id=document.getElementById('bc-sel').value;if(!id){toast('Select an offer first!','er');return;}
+  const offer=allO.find(o=>o.id===id);if(!offer)return;
+  const expiryOverride=document.getElementById('bc-expiry').value||null;
+  const st=document.getElementById('bc-os');st.textContent='⏳ Sending...';
+  try{const r=await fetch(API+'/api/members',{signal:AbortSignal.timeout(8000)});const members=(await r.json()).filter(m=>m.status==='active');if(!members.length){st.textContent='⚠️ No active members';return;}
+    let sent=0;for(const m of members){const res=await sendViaBrevo(m.email,m.name,`🔥 ${offer.title} — GoodLife Fitness`,offerEmailHtml(m.name,offer,expiryOverride));if(res.success)sent++;}
+    st.textContent=`✅ Sent to ${sent}/${members.length} members`;toast(`📧 Offer sent to ${sent} members!`,'ok');
+  }catch(e){st.textContent='❌ Failed';toast(e.message,'er');}
+}
+async function testOfferEmail(){
+  const id=document.getElementById('bc-sel').value,testEmail=document.getElementById('bc-test-em').value.trim();
+  if(!id){toast('Select an offer first','er');return;}if(!testEmail){toast('Enter a test email','er');return;}
+  const offer=allO.find(o=>o.id===id);if(!offer)return;
+  const expiryOverride=document.getElementById('bc-expiry').value||null;
+  const st=document.getElementById('bc-test-st');st.textContent='⏳ Sending...';
+  const res=await sendViaBrevo(testEmail,'Test User',`🔥 [TEST] ${offer.title} — GoodLife Fitness`,offerEmailHtml('Test Member',offer,expiryOverride));
+  if(res.success){st.textContent=`✅ Sent to ${testEmail}`;toast('✅ Test email sent!','ok');}else{st.textContent='❌ '+res.error;toast('❌ '+res.error,'er');}
+}
+async function broadcastCustom(){
+  const subj=document.getElementById('ca-subj').value.trim(),body=document.getElementById('ca-body').value.trim();
+  if(!subj||!body){toast('Subject and message required!','er');return;}
+  const st=document.getElementById('ca-os');st.textContent='⏳ Sending...';
+  try{const r=await fetch(API+'/api/members',{signal:AbortSignal.timeout(8000)});const members=(await r.json()).filter(m=>m.status==='active');if(!members.length){st.textContent='⚠️ No active members';return;}
+    let sent=0;for(const m of members){const res=await sendViaBrevo(m.email,m.name,subj,customEmailHtml(m.name,subj,body));if(res.success)sent++;}
+    st.textContent=`✅ Sent to ${sent}/${members.length} members`;toast(`📣 Sent to ${sent} members!`,'ok');
+  }catch(e){st.textContent='❌ Failed';toast(e.message,'er');}
+}
+async function testCustomEmail(){
+  const subj=document.getElementById('ca-subj').value.trim(),body=document.getElementById('ca-body').value.trim(),testEmail=document.getElementById('ca-test-em').value.trim();
+  if(!subj||!body){toast('Fill subject and message first','er');return;}if(!testEmail){toast('Enter a test email','er');return;}
+  const st=document.getElementById('ca-test-st');st.textContent='⏳ Sending...';
+  const res=await sendViaBrevo(testEmail,'Test User','[TEST] '+subj,customEmailHtml('Test Member',subj,body));
+  if(res.success){st.textContent=`✅ Sent to ${testEmail}`;toast('✅ Test sent!','ok');}else{st.textContent='❌ '+res.error;toast('❌ '+res.error,'er');}
+}
+async function triggerExpiry(){
+  const days=parseInt(document.getElementById('exp-days').value)||7,customMsg=document.getElementById('exp-msg').value.trim();
+  const st=document.getElementById('bc-es');st.textContent='⏳ Checking...';
+  try{const today=new Date();
+    const r=await fetch(API+'/api/members',{signal:AbortSignal.timeout(8000)});
+    const members=(await r.json()).filter(m=>{if(m.status!=='active')return false;const diff=Math.ceil((new Date(m.end_date)-today)/86400000);return diff>=0&&diff<=days;});
+    if(!members.length){st.textContent=`⚠️ No members expiring in ${days} days`;return;}
+    let sent=0;
+    for(const m of members){const diff=Math.ceil((new Date(m.end_date)-today)/86400000);const res=await sendViaBrevo(m.email,m.name,`⏰ Your Membership Expires in ${diff} Day${diff!==1?'s':''}! — GoodLife Fitness`,expiryEmailHtml(m.name,m.end_date,diff,customMsg));if(res.success)sent++;}
+    st.textContent=`✅ Sent ${sent}/${members.length} alerts`;toast(`⏰ ${sent} expiry alerts sent!`,'ok');
+  }catch(e){st.textContent='❌ Failed';toast(e.message,'er');}
+}
+async function testExpiryEmail(){
+  const testEmail=document.getElementById('exp-test-em').value.trim(),customMsg=document.getElementById('exp-msg').value.trim(),days=parseInt(document.getElementById('exp-days').value)||7;
+  if(!testEmail){toast('Enter a test email','er');return;}
+  const st=document.getElementById('exp-test-st');st.textContent='⏳ Sending...';
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+days);
+  const res=await sendViaBrevo(testEmail,'Test User',`⏰ [TEST] Membership Expires in ${days} Days`,expiryEmailHtml('Test Member',tomorrow.toISOString().split('T')[0],days,customMsg));
+  if(res.success){st.textContent=`✅ Sent to ${testEmail}`;toast('✅ Test sent!','ok');}else{st.textContent='❌ '+res.error;toast('❌ '+res.error,'er');}
+}
+
+// ── API KEY MANAGEMENT ──
+const KMAP={apiurl:{st:'st-apiurl',cv:'cv-apiurl',s:false},brevokey:{st:'st-brevokey',cv:'cv-brevokey',s:true},brevosender:{st:'st-brevosender',cv:'cv-brevosender',s:false},adminemail:{st:'st-adminemail',cv:'cv-adminemail',s:false},tgtoken:{st:'st-tgtoken',cv:'cv-tgtoken',s:true},tgchat:{st:'st-tgchat',cv:'cv-tgchat',s:false},adminid:{st:'st-adminid',cv:'cv-adminid',s:false},adminpw:{st:'st-adminpw',cv:'cv-adminpw',s:true}};
+function mask(v){if(!v)return'—';if(v.length<=8)return'••••••••';return v.slice(0,5)+'••••'+v.slice(-4);}
+function setDisp(key,val){const m=KMAP[key];if(!m)return;const se=document.getElementById(m.st),ce=document.getElementById(m.cv);if(se){se.textContent=val?'✓ Set':'Not Set';se.className='akr-st '+(val?'set':'ns');}if(ce){ce.textContent=!val?'—':m.s?(key==='adminpw'?'••••••••••':mask(val)):val;}}
+function refreshDisplays(){Object.keys(KMAP).forEach(k=>setDisp(k,ls(k)));}
+function saveKey(key,inId){const v=document.getElementById(inId).value.trim();if(!v){toast('Enter a value','er');return;}lss(key,v);setDisp(key,v);document.getElementById(inId).value='';if(key==='apiurl')API=v;toast('✅ Saved!','ok');}
+function delKey(key){lsd(key);setDisp(key,'');if(key==='apiurl')API='';toast('🗑 Deleted','wn');}
+function saveApiUrl(){const v=document.getElementById('in-apiurl').value.trim();if(!v){toast('Enter a URL','er');return;}const c=v.endsWith('/')?v.slice(0,-1):v;lss('apiurl',c);API=c;setDisp('apiurl',c);document.getElementById('in-apiurl').value='';toast('✅ API URL saved!','ok');}
+function saveCred(key,inId){const v=document.getElementById(inId).value.trim();if(!v){toast('Enter a value','er');return;}if(key==='adminpw'&&v.length<6){toast('Password min 6 chars','er');return;}lss(key,v);setDisp(key,v);document.getElementById(inId).value='';const r=document.getElementById('res-'+key);r.style.display='block';r.className='akr-res ok';r.textContent='✅ Updated! Takes effect on next login.';toast('✅ Credentials updated!','ok');}
+function setCh(n,on){const c=document.getElementById('cc-'+n),d=document.getElementById('dt-'+n),l=document.getElementById('lb-'+n);if(!c)return;c.className='cc '+(on?'on':'off');d.className='dot '+(on?'on':'off');l.textContent=on?'Active':'Not configured';}
+async function checkChannels(){setCh('brevo',!!ls('brevokey'));setCh('tg',!!ls('tgtoken'));const url=ls('apiurl')||API;if(url){try{const r=await fetch(url+'/',{signal:AbortSignal.timeout(5000)});setCh('api',r.ok);setCh('db',r.ok);}catch(e){setCh('api',false);setCh('db',false);}}else{setCh('api',false);setCh('db',false);}}
+async function pingApi(){const url=ls('apiurl')||API;const r=document.getElementById('res-apiurl');r.style.display='block';r.className='akr-res nf';r.textContent='⏳ Pinging...';if(!url){r.className='akr-res er';r.textContent='❌ Save URL first.';return;}try{const res=await fetch(url+'/',{signal:AbortSignal.timeout(10000)});const d=await res.json();r.className='akr-res ok';r.textContent=`✅ Backend live!\n${JSON.stringify(d)}`;setCh('api',true);}catch(e){r.className='akr-res er';r.textContent=`❌ ${e.message}`;setCh('api',false);}}
+async function diagnoseBrevo(){const key=ls('brevokey');const r=document.getElementById('res-brevokey');r.style.display='block';r.className='akr-res nf';r.textContent='⏳ Connecting...';if(!key){r.className='akr-res er';r.textContent='❌ Save Brevo API key first.';return;}try{const res=await fetch('https://api.brevo.com/v3/account',{headers:{'api-key':key,'accept':'application/json'},signal:AbortSignal.timeout(12000)});const d=await res.json();if(res.ok){r.className='akr-res ok';r.textContent=`✅ Brevo Key VALID!\nAccount: ${d.email}\nPlan: ${d.plan?.[0]?.type||'Unknown'}\nCredits: ${d.plan?.[0]?.credits||'N/A'}`;setCh('brevo',true);}else{r.className='akr-res er';r.textContent=`❌ Error ${res.status}: ${d.message}`;setCh('brevo',false);}}catch(e){r.className='akr-res er';r.textContent=`❌ ${e.message}`;}}
+async function testBrevoSend(){const key=ls('brevokey'),senderRaw=ls('brevosender'),adminEmail=ls('adminemail');const r=document.getElementById('res-brevosender');r.style.display='block';r.className='akr-res nf';r.textContent='⏳ Sending...';if(!key||!senderRaw){r.className='akr-res er';r.textContent='❌ Save API key and sender email first.';return;}const to=adminEmail||prompt('Enter email to test:');if(!to){r.style.display='none';return;}const res=await sendViaBrevo(to,'Admin','✅ GoodLife Fitness — Email Test','<div style="font-family:sans-serif;background:#111;color:#fff;padding:24px;border-radius:8px;"><h2 style="color:#ff6b00;">Email Test Successful! 💪</h2><p>Brevo API is working correctly.</p></div>');if(res.success){r.className='akr-res ok';r.textContent=`✅ Test email sent to ${to}!`;}else{r.className='akr-res er';r.textContent='❌ '+res.error;}}
+async function testTgBot(){const token=ls('tgtoken');const r=document.getElementById('res-tgtoken');r.style.display='block';r.className='akr-res nf';r.textContent='⏳ Testing...';if(!token){r.className='akr-res er';r.textContent='❌ Save token first.';return;}try{const res=await fetch(`https://api.telegram.org/bot${token}/getMe`,{signal:AbortSignal.timeout(8000)});const d=await res.json();if(d.ok){r.className='akr-res ok';r.textContent=`✅ Bot Active!\nName: ${d.result.first_name}\n@${d.result.username}`;setCh('tg',true);}else{r.className='akr-res er';r.textContent=`❌ ${d.description}`;setCh('tg',false);}}catch(e){r.className='akr-res er';r.textContent=`❌ ${e.message}`;}}
+async function testTgMsg(){const token=ls('tgtoken'),chatId=ls('tgchat');const r=document.getElementById('res-tgchat');r.style.display='block';r.className='akr-res nf';r.textContent='⏳ Sending...';if(!token||!chatId){r.className='akr-res er';r.textContent='❌ Save token and chat ID first.';return;}try{const res=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text:'💪 *GoodLife Fitness*\n\n✅ Telegram test successful!',parse_mode:'Markdown'}),signal:AbortSignal.timeout(8000)});const d=await res.json();if(d.ok){r.className='akr-res ok';r.textContent=`✅ Message sent!\nChat: ${d.result.chat?.title||chatId}`;}else{r.className='akr-res er';r.textContent=`❌ ${d.description}`;}}catch(e){r.className='akr-res er';r.textContent=`❌ ${e.message}`;}}
+
+// ── TOAST ──
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.classList.remove('show'),4000);}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+(function init(){const s=ls('apiurl');if(s)API=s;refreshDisplays();})();
+</script></body></html>
